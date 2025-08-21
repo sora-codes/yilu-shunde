@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驿路相伴·乐游顺德</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #FFE4B5 50%, #FFA07A 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #87CEEB 0%, #FFE4B5 50%, #FFA07A 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            color: #2c3e50;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .map-container {
+            position: relative;
+            margin: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .map-area {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #a8e6cf 0%, #7fcdcd 50%, #81c784 100%);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #fff;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .map-point {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff6b6b, #ee5a52);
+            border: 3px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .map-point:hover {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+        
+        .map-point::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60px;
+            height: 60px;
+            background: rgba(255,107,107,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 2s infinite;
+            z-index: -1;
+        }
+        
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        .point-1 { top: 15%; left: 20%; background: radial-gradient(circle, #4ecdc4, #44a08d); }
+        .point-2 { top: 25%; left: 60%; background: radial-gradient(circle, #f093fb, #f5576c); }
+        .point-3 { top: 45%; left: 30%; background: radial-gradient(circle, #4facfe, #00f2fe); }
+        .point-4 { top: 35%; left: 75%; background: radial-gradient(circle, #43e97b, #38f9d7); }
+        .point-5 { top: 65%; left: 15%; background: radial-gradient(circle, #fa709a, #fee140); }
+        .point-6 { top: 55%; left: 70%; background: radial-gradient(circle, #a8edea, #fed6e3); }
+        .point-7 { top: 75%; left: 45%; background: radial-gradient(circle, #ffecd2, #fcb69f); }
+        .point-8 { top: 85%; left: 25%; background: radial-gradient(circle, #667eea, #764ba2); }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 414px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            color: #4CAF50;
+            transform: translateY(-2px);
+        }
+        
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            background: currentColor;
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+        }
+        
+        .home-icon { mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>'); }
+        .route-icon { mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>'); }
+        .star-icon { mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'); }
+        .shop-icon { mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>'); }
+        .user-icon { mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 5.5V6.5L11 7.7V8.5L7 6V3L2 5V7L7 8.6V14L11 18H13L17 14V8.5L21 9Z"/></svg>'); }
+        
+        .nav-text {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-list {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        
+        .btn-checkin {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+        }
+        
+        .btn-guide {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .modal p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76,175,80,0.4);
+        }
+        
+        .decorative-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .cloud {
+            position: absolute;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50px;
+            opacity: 0.7;
+        }
+        
+        .cloud1 {
+            width: 80px;
+            height: 40px;
+            top: 10%;
+            left: 5%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .cloud2 {
+            width: 60px;
+            height: 30px;
+            top: 20%;
+            right: 10%;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+        
+        .cloud3 {
+            width: 100px;
+            height: 50px;
+            bottom: 30%;
+            left: 10%;
+            animation: float 7s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .rivers {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+        }
+        
+        .river {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #87CEEB, transparent);
+            height: 3px;
+            border-radius: 2px;
+        }
+        
+        .river1 {
+            width: 150px;
+            top: 30%;
+            left: 10%;
+            transform: rotate(15deg);
+        }
+        
+        .river2 {
+            width: 120px;
+            top: 50%;
+            right: 15%;
+            transform: rotate(-20deg);
+        }
+        
+        .river3 {
+            width: 180px;
+            bottom: 25%;
+            left: 20%;
+            transform: rotate(10deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="decorative-elements">
+            <div class="cloud cloud1"></div>
+            <div class="cloud cloud2"></div>
+            <div class="cloud cloud3"></div>
+        </div>
+        
+        <div class="header">
+            <div class="subtitle">驿路相伴 —— 定得</div>
+            <div class="title">驿路相伴 · 乐游顺德</div>
+        </div>
+        
+        <div class="map-container">
+            <div class="map-area">
+                <div class="rivers">
+                    <div class="river river1"></div>
+                    <div class="river river2"></div>
+                    <div class="river river3"></div>
+                </div>
+                
+                <div class="map-point point-1" data-name="清晖园" data-desc="岭南四大名园之一，古色古香的园林建筑">1</div>
+                <div class="map-point point-2" data-name="逢简水乡" data-desc="千年古镇，小桥流水人家">2</div>
+                <div class="map-point point-3" data-name="顺峰山公园" data-desc="大型综合性公园，山清水秀">3</div>
+                <div class="map-point point-4" data-name="德胜广场" data-desc="现代化商业中心">4</div>
+                <div class="map-point point-5" data-name="宝林寺" data-desc="历史悠久的佛教寺庙">5</div>
+                <div class="map-point point-6" data-name="大良步行街" data-desc="美食购物天堂">6</div>
+                <div class="map-point point-7" data-name="陈村花卉世界" data-desc="花的海洋，摄影圣地">7</div>
+                <div class="map-point point-8" data-name="碧桂园总部" data-desc="现代建筑地标">8</div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn btn-list" onclick="showModal('list')">列表地图</button>
+            <button class="action-btn btn-checkin" onclick="showModal('checkin')">打卡有礼</button>
+            <button class="action-btn btn-guide" onclick="showModal('guide')">攻略/奖品</button>
+        </div>
+        
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active">
+                <div class="nav-icon home-icon"></div>
+                <div class="nav-text">首页</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon route-icon"></div>
+                <div class="nav-text">路线</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon star-icon"></div>
+                <div class="nav-text">推荐</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon shop-icon"></div>
+                <div class="nav-text">商城</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon user-icon"></div>
+                <div class="nav-text">我的</div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 模态框 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title">景点详情</h3>
+            <p id="modal-text">这里是详细信息</p>
+            <button class="close-btn" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+    
+    <script>
+        // 地图点击事件
+        document.querySelectorAll('.map-point').forEach(point => {
+            point.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                const desc = this.getAttribute('data-desc');
+                showModal('point', name, desc);
+            });
+        });
+        
+        // 显示模态框
+        function showModal(type, name = '', desc = '') {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modal-title');
+            const text = document.getElementById('modal-text');
+            
+            switch(type) {
+                case 'list':
+                    title.textContent = '列表地图';
+                    text.textContent = '这里将显示所有景点的列表视图，方便您快速浏览和选择感兴趣的地点。';
+                    break;
+                case 'checkin':
+                    title.textContent = '打卡有礼';
+                    text.textContent = '到达景点后即可打卡，累积打卡次数可获得精美礼品和优惠券！';
+                    break;
+                case 'guide':
+                    title.textContent = '攻略/奖品';
+                    text.textContent = '查看详细的旅游攻略，了解最佳游览路线，还有丰富的奖品等您来拿！';
+                    break;
+                case 'point':
+                    title.textContent = name;
+                    text.textContent = desc;
+                    break;
+            }
+            
+            modal.style.display = 'block';
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        // 底部导航切换
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector('.nav-item.active').classList.remove('active');
+                this.classList.add('active');
+            });
+        });
+        
+        // 添加页面加载动画
+        window.addEventListener('load', function() {
+            document.querySelectorAll('.map-point').forEach((point, index) => {
+                setTimeout(() => {
+                    point.style.animation = `bounce 0.6s ease ${index * 0.1}s both`;
+                }, 500);
+            });
+        });
+        
+        // 添加反弹动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes bounce {
+                0% { transform: scale(0) translateY(50px); opacity: 0; }
+                50% { transform: scale(1.2) translateY(-10px); opacity: 1; }
+                100% { transform: scale(1) translateY(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
